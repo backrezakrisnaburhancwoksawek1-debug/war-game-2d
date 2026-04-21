@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REZA MOD BUILDER V1</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00ff88">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background: #050505;
+            background-image: radial-gradient(circle at 50% 50%, #0a2e1d 0%, #050505 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .mod-container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(20, 20, 20, 0.9);
+            backdrop-filter: blur(15px);
+            border: 1px solid #00ff88;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.2);
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .mod-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, transparent, #00ff88, transparent);
+        }
+
+        h1 {
+            font-size: 22px;
+            text-align: center;
+            color: #00ff88;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .input-box { margin-bottom: 18px; }
+        .input-box label {
+            display: block;
+            font-size: 11px;
+            color: #00ff88;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-box input:focus { border-color: #00ff88; background: rgba(255, 255, 255, 0.1); }
+
+        .btn-build {
+            width: 100%;
+            padding: 16px;
+            background: #00ff88;
+            border: none;
+            border-radius: 12px;
+            color: #000;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.4s;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-build:hover { transform: translateY(-2px); background: #00e67a; }
+
+        /* History Section */
+        .history-container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(15, 15, 15, 0.8);
+            border-radius: 15px;
+            padding: 15px;
+            border: 1px solid #222;
+        }
+
+        .history-title {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .history-item {
+            background: #111;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid #00ff88;
+        }
+
+        .history-item b { color: #00ff88; font-size: 14px; }
+        .history-item p { font-size: 11px; color: #aaa; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; }
+
+        #loader { display: none; text-align: center; margin-top: 15px; }
+        .spinner {
+            width: 25px; height: 25px;
+            border: 3px solid rgba(0,255,136,0.2);
+            border-top: 3px solid #00ff88;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="mod-container">
+    <h1>REZA BUILDER V1</h1>
+    
+    <div class="input-box">
+        <label>URL Website (Link Loscatos)</label>
+        <input type="text" id="urlInput" placeholder="https://...">
+    </div>
+
+    <div class="input-box">
+        <label>Nama Aplikasi</label>
+        <input type="text" id="nameInput" placeholder="Contoh: Game Mod Reza">
+    </div>
+
+    <div class="input-box">
+        <label>Share Link / ID</label>
+        <input type="text" id="shareInput" placeholder="reza-vip-01">
+    </div>
+
+    <button class="btn-build" onclick="processBuild()">BUILD & DOWNLOAD APK</button>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p style="color: #00ff88; font-size: 12px; margin-top: 10px;">Compiling APK Package...</p>
+    </div>
+</div>
+
+<div class="history-container" id="historyBox">
+    <div class="history-title">History Project</div>
+    </div>
+
+<script>
+    // Jalankan history saat pertama buka
+    window.onload = renderHistory;
+
+    function processBuild() {
+        const url = document.getElementById('urlInput').value;
+        const name = document.getElementById('nameInput').value;
+        const loader = document.getElementById('loader');
+
+        if(!url || !name) {
+            alert("Isi URL dan Nama dulu!");
+            return;
+        }
+
+        loader.style.display = 'block';
+
+        setTimeout(() => {
+            // Simpan ke History
+            saveToHistory(name, url);
+            
+            // Logika Download File Simulasi
+            const blob = new Blob(["App Content for: " + name], { type: "text/plain" });
+            const downloadLink = document.createElement("a");
+            downloadLink.href = URL.createObjectURL(blob);
+            downloadLink.download = name + ".apk";
+            downloadLink.click();
+            
+            loader.style.display = 'none';
+            alert("Build Selesai! File " + name + ".apk tersimpan di folder download.");
+        }, 3000);
+    }
+
+    function saveToHistory(name, link) {
+        let history = JSON.parse(localStorage.getItem('rezaHistory')) || [];
+        history.unshift({ name: name, link: link, date: new Date().toLocaleTimeString() });
+        if(history.length > 5) history.pop(); // Batasi 5 history saja
+        localStorage.setItem('rezaHistory', JSON.stringify(history));
+        renderHistory();
+    }
+
+    function renderHistory() {
+        let history = JSON.parse(localStorage.getItem('rezaHistory')) || [];
+        const box = document.getElementById('historyBox');
+        let html = '<div class="history-title">History Project</div>';
+        
+        if(history.length === 0) html += '<p style="font-size:11px; color:#444;">Belum ada project.</p>';
+        
+        history.forEach(item => {
+            html += `<div class="history-item">
+                        <b>${item.name}</b> <span style="float:right; font-size:10px; color:#555;">${item.date}</span>
+                        <p>${item.link}</p>
+                     </div>`;
+        });
+        box.innerHTML = html;
+    }
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js');
+    }
+</script>
+
+</body>
+</html>
